@@ -1,45 +1,56 @@
 class Solution {
+    private int[][] aux;
+    private int[] array;
+    private int[] size;    
     public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
         int n = s.length();
-        int[] parent = new int[n];
-        int[] rank = new int[n];
-        for (int i = 0; i < n; i++) parent[i] = i;
-        for (List<Integer> p : pairs) {
-            union(parent, rank, p.get(0), p.get(1));
+        aux = new int[n][];
+        array = new int[n];
+        size = new int[n];
+        for(int i = 0; i < n; i++) {
+            array[i] = i;
+            size[i] = 1;
         }
-        Map<Integer, List<Character>> chars = new HashMap<>();
-        Map<Integer, List<Integer>> indices = new HashMap<>();
-        for (int i = 0; i < n; i++) {
-            int root = find(parent, i);
-            chars.computeIfAbsent(root, k -> new ArrayList<>()).add(s.charAt(i));
-            indices.computeIfAbsent(root, k -> new ArrayList<>()).add(i);
+        char[] str = s.toCharArray();
+        for(List<Integer> pair : pairs) {
+            union(pair.get(0), pair.get(1));
         }
-        char[] arr = s.toCharArray();
-        for (int root : chars.keySet()) {
-            List<Character> ch = chars.get(root);
-            List<Integer> idx = indices.get(root);
-            Collections.sort(ch);
-            Collections.sort(idx);
-            for (int i = 0; i < ch.size(); i++) {
-                arr[idx.get(i)] = ch.get(i);
+        for(int i = 0; i < n; i++) {
+            int root = root(i);
+            if(aux[root] == null) aux[root] = new int[26];
+            aux[root][str[i] - 'a']++;
+        }   
+        for(int i = 0; i < n; i++) {
+            int root = root(i);
+            int index = 0;
+            while(aux[root][index] == 0) index++;
+            aux[root][index]--;
+            str[i] = (char) (index + 'a');
+        }
+        return new String(str);
+    }
+    private boolean connected(int p, int q) {
+        return root(p) == root(q);
+    }
+    private int root(int node) {
+        while(node != array[node]) {
+            array[node] = array[array[node]]; 
+            node = array[node];
+        }
+        return node;
+    }
+    private void union(int p, int q) {
+        int rootP = root(p);
+        int rootQ = root(q);
+        if(rootP != rootQ) {
+            if(size[rootP] > size[rootQ]) {
+                array[rootP] = rootQ;
+            } else if(size[rootP] < size[rootQ]) {
+                array[rootQ] = rootP;
+            } else {
+                array[rootP] = rootQ;
+                size[rootQ]++;
             }
-        }
-        return new String(arr);
-    }
-    private int find(int[] parent, int x) {
-        if (parent[x] != x) parent[x] = find(parent, parent[x]);
-        return parent[x];
-    }
-    private void union(int[] parent, int[] rank, int x, int y) {
-        int px = find(parent, x), py = find(parent, y);
-        if (px == py) return;
-        if (rank[px] < rank[py]) {
-            parent[px] = py;
-        } else if (rank[px] > rank[py]) {
-            parent[py] = px;
-        } else {
-            parent[py] = px;
-            rank[px]++;
         }
     }
 }
