@@ -1,12 +1,11 @@
 class Solution {
     public int[][] validArrangement(int[][] pairs) {
-        Map<Integer, Deque<Integer>> adj = new HashMap<>();
+        Map<Integer, Deque<Integer>> edges = new HashMap<>();
         Map<Integer, Integer> balance = new HashMap<>();
-
-        for (int[] edge : pairs) {
-            adj.computeIfAbsent(edge[0], k -> new ArrayDeque<>()).push(edge[1]);
-            balance.put(edge[0], balance.getOrDefault(edge[0], 0) + 1);
-            balance.put(edge[1], balance.getOrDefault(edge[1], 0) - 1);
+        for (int[] pair : pairs) {
+            edges.computeIfAbsent(pair[0], key -> new ArrayDeque<>()).push(pair[1]);
+            balance.merge(pair[0], 1, Integer::sum);
+            balance.merge(pair[1], -1, Integer::sum);
         }
 
         int start = pairs[0][0];
@@ -17,30 +16,24 @@ class Solution {
             }
         }
 
-        int[][] result = new int[pairs.length][2];
-        int write_idx = pairs.length - 1;
-        Deque<Integer> st = new ArrayDeque<>();
-        st.push(start);
-
-        int prev_node = -1;
-        boolean has_prev = false;
-
-        while (!st.isEmpty()) {
-            int curr = st.peek();
-            Deque<Integer> neighbors = adj.get(curr);
-            if (neighbors != null && !neighbors.isEmpty()) {
-                int next = neighbors.pop();
-                st.push(next);
+        int[][] answer = new int[pairs.length][2];
+        int next = pairs.length - 1;
+        int[] stack = new int[pairs.length + 1];
+        int size = 1;
+        stack[0] = start;
+        while (size > 0) {
+            int node = stack[size - 1];
+            Deque<Integer> choices = edges.get(node);
+            if (choices != null && !choices.isEmpty()) {
+                stack[size++] = choices.pop();
             } else {
-                st.pop();
-                if (has_prev) {
-                    result[write_idx--] = new int[]{curr, prev_node};
+                size--;
+                if (size > 0) {
+                    answer[next][0] = stack[size - 1];
+                    answer[next--][1] = node;
                 }
-                prev_node = curr;
-                has_prev = true;
             }
         }
-
-        return result;
+        return answer;
     }
 }
