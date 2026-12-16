@@ -1,21 +1,40 @@
 class Solution {
     public int longestSubarray(int[] nums) {
-        int ans = 1, prevKeep = 0, keep = 1, changed = 1;
-
-        for (int i = 1; i < nums.length; i++) {
-            boolean ordered = nums[i] >= nums[i - 1];
-            int nextChanged = ordered ? changed + 1 : 2;
-
-            if (i >= 2 && nums[i] >= nums[i - 2]) {
-                nextChanged = Math.max(nextChanged, prevKeep + 2);
-            }
-
-            ans = Math.max(ans, Math.max(keep + 1, nextChanged));
-            prevKeep = keep;
-            keep = ordered ? keep + 1 : 1;
-            changed = nextChanged;
+        int n = nums.length;
+        if (n <= 1) {
+            return n;
         }
-
-        return ans;
+        int prevStart = -1;
+        int currStart = 0;
+        int maxLength = 1;
+        for (int currEnd = 0; currEnd < n; currEnd++) {
+            if (currEnd + 1 < n && nums[currEnd] <= nums[currEnd + 1]) {
+                continue;
+            }
+            int currSize = currEnd - currStart + 1;
+            maxLength = Math.max(maxLength, currSize);
+            if (prevStart != -1) {
+                int prevEnd = currStart - 1;
+                int prevSize = prevEnd - prevStart + 1;
+                int candidate;
+                if (prevSize == 1 || currSize == 1) {
+                    candidate = prevSize + currSize;
+                } else {
+                    int a = nums[prevEnd - 1];
+                    int b = nums[prevEnd];
+                    int c = nums[currStart];
+                    int d = nums[currStart + 1];
+                    if (c >= a || d >= b) {
+                        candidate = prevSize + currSize;
+                    } else {
+                        candidate = Math.max(prevSize, currSize) + 1;
+                    }
+                }
+                maxLength = Math.max(maxLength, candidate);
+            }
+            prevStart = currStart;
+            currStart = currEnd + 1;
+        }
+        return maxLength;
     }
 }
