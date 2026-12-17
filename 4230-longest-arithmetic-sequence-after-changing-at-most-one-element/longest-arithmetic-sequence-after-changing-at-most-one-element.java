@@ -1,24 +1,48 @@
 class Solution {
     public int longestArithmetic(int[] nums) {
         int n = nums.length;
-        int[] L = new int[n], R = new int[n];
-        Arrays.fill(L, 1); Arrays.fill(R, 1);
-        for (int i = 1; i < n; i++)                                  
-            L[i] = (i >= 2 && nums[i] - nums[i-1] == nums[i-1] - nums[i-2]) ? L[i-1] + 1 : 2;
-        for (int i = n - 2; i >= 0; i--)                             
-            R[i] = (i <= n - 3 && nums[i+1] - nums[i] == nums[i+2] - nums[i+1]) ? R[i+1] + 1 : 2;
-        int best = 0;
-        for (int x : L) best = Math.max(best, x);                    
-        for (int i = 0; i < n; i++) {                                
-            if (i >= 1) best = Math.max(best, L[i-1] + 1);          
-            if (i <= n - 2) best = Math.max(best, R[i+1] + 1);      
-            if (i >= 1 && i <= n - 2 && (nums[i+1] - nums[i-1]) % 2 == 0) {
-                int d = (nums[i+1] - nums[i-1]) / 2;                 
-                int left = (i >= 2 && nums[i-1] - nums[i-2] == d) ? L[i-1] : 1;
-                int right = (i <= n - 3 && nums[i+2] - nums[i+1] == d) ? R[i+1] : 1;
-                best = Math.max(best, left + 1 + right);             
+        if (n <= 3) {
+            return n;
+        }
+        int m = n - 1;
+        int[] D = new int[m];
+        for (int i = 0; i < m; i++) {
+            D[i] = nums[i+1] - nums[i];
+        }
+        int[] left = new int[m];
+        left[0] = 1;
+        for (int i = 1; i < m; i++) {
+            left[i] = (D[i] == D[i-1]) ? left[i-1] + 1 : 1;
+        }
+        int[] right = new int[m];
+        right[m-1] = 1;
+        for (int i = m - 2; i >= 0; i--) {
+            right[i] = (D[i] == D[i+1]) ? right[i+1] + 1 : 1;
+        }
+        int ans = 3;
+        for (int i = 0; i < m; i++) {
+            if (left[i] == m) {
+                ans = Math.max(ans, m + 1);
+            } else {
+                ans = Math.max(ans, left[i] + 2);
             }
         }
-        return Math.min(best, n);                                    
+        for (int i = 1; i < m; i++) {
+            int sumD = D[i-1] + D[i];
+
+            if (i >= 2 && sumD == 2 * D[i-2]) {
+                ans = Math.max(ans, left[i-2] + 3);
+            }
+
+            if (i <= m - 2 && sumD == 2 * D[i+1]) {
+                ans = Math.max(ans, right[i+1] + 3);
+            }
+
+            if (i >= 2 && i <= m - 2 && D[i-2] == D[i+1] && sumD == 2 * D[i-2]) {
+                ans = Math.max(ans, left[i-2] + right[i+1] + 3);
+            }
+        }
+
+        return ans;
     }
 }
